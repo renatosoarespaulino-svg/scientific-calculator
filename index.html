@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Científica Profissional</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.calculator {
+    width: 500px;
+    background: #0f172a;
+    border-radius: 30px;
+    padding: 25px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.display {
+    width: 100%;
+    background: #090c15;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    padding: 20px;
+    text-align: right;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+}
+
+.previous {
+    font-size: 14px;
+    color: #6b7280;
+    min-height: 20px;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.current {
+    font-size: 32px;
+    color: #10b981;
+    margin-top: 10px;
+    font-weight: 500;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+button {
+    height: 60px;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.operator {
+    background: #3b82f6;
+    color: white;
+}
+
+.equal {
+    background: #10b981;
+    color: white;
+    font-size: 20px;
+}
+
+.clear {
+    background: #ef4444;
+    color: white;
+}
+
+.special {
+    background: #8b5cf6;
+    color: white;
+}
+
+.memory {
+    background: #f59e0b;
+    color: white;
+    font-size: 14px;
+}
+
+.angle {
+    background: #06b6d4;
+    color: white;
+    font-size: 14px;
+}
+
+.mode-active {
+    background: #10b981;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 550px) {
+    .calculator {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    button {
+        height: 50px;
+        font-size: 14px;
+    }
+    
+    .current {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+    <div class="display">
+        <div class="previous" id="previous"></div>
+        <div class="current" id="current">0</div>
+    </div>
+
+    <div class="buttons">
+        <!-- Linha 1 -->
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button class="clear" onclick="deleteLast()">⌫</button>
+        <button class="special" onclick="append('(')">(</button>
+        <button class="special" onclick="append(')')">)</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <!-- Linha 2 -->
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+        <button class="special" onclick="squareRoot()">√</button>
+
+        <!-- Linha 3 -->
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+        <button class="special" onclick="power()">xʸ</button>
+
+        <!-- Linha 4 -->
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+        <button class="special" onclick="factorial()">x!</button>
+
+        <!-- Linha 5 -->
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="special" onclick="append('PI')">π</button>
+        <button class="special" onclick="append('E')">e</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <!-- Linha 6 - Funções trigonométricas -->
+        <button class="angle" onclick="sin()">sin</button>
+        <button class="angle" onclick="cos()">cos</button>
+        <button class="angle" onclick="tan()">tan</button>
+        <button class="special" onclick="log()">log₁₀</button>
+        <button class="special" onclick="ln()">ln</button>
+
+        <!-- Linha 7 - Funções adicionais -->
+        <button class="special" onclick="percent()">%</button>
+        <button class="special" onclick="inverse()">1/x</button>
+        <button class="special" onclick="square()">x²</button>
+        <button class="special" onclick="cube()">x³</button>
+        <button class="special" onclick="random()">Rnd</button>
+        
+        <!-- Linha 8 - Funções avançadas -->
+        <button class="special" onclick="exponential()">eˣ</button>
+        <button class="special" onclick="tenPower()">10ˣ</button>
+        <button class="special" onclick="absolute()">|x|</button>
+        <button class="special" onclick="floor()">⌊x⌋</button>
+        <button class="special" onclick="ceil()">⌈x⌉</button>
+    </div>
+</div>
+
+<script>
+let current = document.getElementById("current");
+let previous = document.getElementById("previous");
+let angleMode = "deg"; // deg or rad
+
+function append(value) {
+    let currentText = current.innerText;
+    
+    // Substituir π e E pelos valores matemáticos
+    if (value === 'PI') {
+        value = Math.PI.toString();
+    } else if (value === 'E') {
+        value = Math.E.toString();
+    }
+    
+    if (currentText === "0" || currentText === "Error") {
+        current.innerText = value;
+    } else {
+        current.innerText += value;
+    }
+}
+
+function clearDisplay() {
+    current.innerText = "0";
+    previous.innerText = "";
+    lastResult = null;
+}
+
+function deleteLast() {
+    let text = current.innerText;
+    if (text === "Error") {
+        clearDisplay();
+        return;
+    }
+    text = text.slice(0, -1);
+    current.innerText = text === "" ? "0" : text;
+}
+
+function calculate() {
+    try {
+        let expression = current.innerText;
+        
+        // Validar expressão vazia ou inválida
+        if (!expression || expression === "Error") {
+            throw new Error("Expressão inválida");
+        }
+        
+        // Substituir símbolos visuais por operadores JavaScript
+        expression = expression.replace(/÷/g, '/');
+        expression = expression.replace(/×/g, '*');
+        
+        // Prevenir divisão por zero
+        if (expression.includes('/0') && !expression.includes('/0.')) {
+            throw new Error("Divisão por zero");
+        }
+        
+        let result = eval(expression);
+        
+        // Verificar se o resultado é um número válido
+        if (!isFinite(result)) {
+            throw new Error("Resultado infinito");
+        }
+        
+        // Arredondar para 10 casas decimais para evitar decimais excessivos
+        result = parseFloat(result.toFixed(10));
+        
+        previous.innerText = expression + " =";
+        current.innerText = result;
+        lastResult = result;
+    } catch (error) {
+        current.innerText = "Error";
+        previous.innerText = "Expressão inválida";
+        setTimeout(() => {
+            if (current.innerText === "Error") {
+                current.innerText = "0";
+                previous.innerText = "";
+            }
+        }, 1500);
+    }
+}
+
+function getValue() {
+    let val = current.innerText;
+    if (val === "Error" || val === "") return 0;
+    try {
+        return eval(val);
+    } catch {
+        return 0;
+    }
+}
+
+function squareRoot() {
+    let value = getValue();
+    if (value < 0) {
+        current.innerText = "Error";
+        previous.innerText = "√ de número negativo";
+        return;
+    }
+    current.innerText = Math.sqrt(value);
+}
+
+function square() {
+    let value = getValue();
+    current.innerText = Math.pow(value, 2);
+}
+
+function cube() {
+    let value = getValue();
+    current.innerText = Math.pow(value, 3);
+}
+
+function power() {
+    append('**');
+}
+
+function percent() {
+    let value = getValue();
+    current.innerText = value / 100;
+}
+
+function inverse() {
+    let value = getValue();
+    if (value === 0) {
+        current.innerText = "Error";
+        previous.innerText = "Divisão por zero";
+        return;
+    }
+    current.innerText = 1 / value;
+}
+
+function sin() {
+    let value = getValue();
+    if (angleMode === "deg") {
+        value = value * Math.PI / 180;
+    }
+    current.innerText = Math.sin(value);
+}
+
+function cos() {
+    let value = getValue();
+    if (angleMode === "deg") {
+        value = value * Math.PI / 180;
+    }
+    current.innerText = Math.cos(value);
+}
+
+function tan() {
+    let value = getValue();
+    if (angleMode === "deg") {
+        value = value * Math.PI / 180;
+    }
+    let result = Math.tan(value);
+    // Verificar assíntotas
+    if (Math.abs(result) > 1e10) {
+        current.innerText = "Error";
+        previous.innerText = "Valor indefinido";
+        return;
+    }
+    current.innerText = result;
+}
+
+function log() {
+    let value = getValue();
+    if (value <= 0) {
+        current.innerText = "Error";
+        previous.innerText = "log de número não positivo";
+        return;
+    }
+    current.innerText = Math.log10(value);
+}
+
+function ln() {
+    let value = getValue();
+    if (value <= 0) {
+        current.innerText = "Error";
+        previous.innerText = "ln de número não positivo";
+        return;
+    }
+    current.innerText = Math.log(value);
+}
+
+function exponential() {
+    let value = getValue();
+    current.innerText = Math.exp(value);
+}
+
+function tenPower() {
+    let value = getValue();
+    current.innerText = Math.pow(10, value);
+}
+
+function absolute() {
+    let value = getValue();
+    current.innerText = Math.abs(value);
+}
+
+function floor() {
+    let value = getValue();
+    current.innerText = Math.floor(value);
+}
+
+function ceil() {
+    let value = getValue();
+    current.innerText = Math.ceil(value);
+}
+
+function factorial() {
+    let num = getValue();
+    
+    if (num < 0 || !Number.isInteger(num)) {
+        current.innerText = "Error";
+        previous.innerText = "Fatorial apenas para inteiros ≥ 0";
+        return;
+    }
+    
+    if (num > 170) {
+        current.innerText = "Error";
+        previous.innerText = "Número muito grande";
+        return;
+    }
+    
+    let result = 1;
+    for (let i = 2; i <= num; i++) {
+        result *= i;
+    }
+    
+    current.innerText = result;
+}
+
+function random() {
+    current.innerText = Math.random();
+}
+
+// Atalhos do teclado
+document.addEventListener('keydown', (e) => {
+    const key = e.key;
+    
+    if (key >= '0' && key <= '9') {
+        append(key);
+    } else if (key === '.') {
+        append('.');
+    } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+        append(key);
+    } else if (key === 'Enter' || key === '=') {
+        e.preventDefault();
+        calculate();
+    } else if (key === 'Escape') {
+        clearDisplay();
+    } else if (key === 'Backspace') {
+        deleteLast();
+    } else if (key === '(' || key === ')') {
+        append(key);
+    }
+});
+
+// Mensagem inicial no console
+console.log('Calculadora Científica carregada! Use o teclado para digitar.');
+</script>
+
+</body>
+</html>
